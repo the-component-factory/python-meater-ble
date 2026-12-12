@@ -40,6 +40,15 @@ from .fake_probe import CLASSIC_TEMPERATURE, PRO_TEMPERATURE
             id="pro",
         ),
         pytest.param(
+            bytes.fromhex("7d027e027e027f027f029e02"),
+            MeaterTemperatures(
+                tip=19.90625,
+                ambient=20.9375,
+                internal=(19.9375, 19.9375, 19.96875, 19.96875),
+            ),
+            id="pro_room_temperature",
+        ),
+        pytest.param(
             bytes.fromhex("e8ff000000000000000000001700"),
             None,
             id="unknown_length",

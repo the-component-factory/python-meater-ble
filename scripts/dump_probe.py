@@ -10,6 +10,7 @@ import asyncio
 
 from bleak import BleakClient, BleakScanner
 from bleak.backends.characteristic import BleakGATTCharacteristic
+from bleak.exc import BleakError
 
 from aiomeater_ble import PROBE_SERVICE_UUIDS, parse_battery, parse_temperatures
 from aiomeater_ble.const import BATTERY_CHAR_UUID, TEMPERATURE_CHAR_UUID
@@ -43,7 +44,7 @@ async def main() -> None:
                     try:
                         raw = bytes(await client.read_gatt_char(char))
                         value = f"{raw.hex()} {raw!r}"
-                    except Exception as err:  # noqa: BLE001
+                    except BleakError as err:
                         value = f"read failed: {err}"
                 print(f"  char {char.uuid} {char.properties} {value}")
         for uuid in (TEMPERATURE_CHAR_UUID, BATTERY_CHAR_UUID):
