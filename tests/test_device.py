@@ -64,17 +64,19 @@ async def test_connect_classic(ble_device: BLEDevice) -> None:
     assert probe.connected
     assert probe.temperatures == MeaterTemperatures(tip=22.0, ambient=25.125)
     assert probe.battery == 80
+    assert probe.model_number == "MEATER"
     assert probe.firmware_revision == "v1.0.5_4"
     assert set(client.notify_callbacks) == {TEMPERATURE_CHAR_UUID, BATTERY_CHAR_UUID}
     callback.assert_called_once()
 
 
 async def test_connect_pro(ble_device: BLEDevice) -> None:
-    """Test connecting to a MEATER Pro, which has no firmware characteristic."""
+    """Test connecting to a probe without device information."""
     client = FakeBleakClient(
         temperature=PRO_TEMPERATURE,
         battery=PRO_BATTERY,
         battery_notify=False,
+        model=None,
         firmware=None,
     )
     probe = MeaterProbe(ble_device)
@@ -82,8 +84,13 @@ async def test_connect_pro(ble_device: BLEDevice) -> None:
     with _connect_to(client):
         await probe.connect()
 
-    assert probe.temperatures == MeaterTemperatures(tip=20.84375, ambient=22.0625)
+    assert probe.temperatures == MeaterTemperatures(
+        tip=20.84375,
+        ambient=22.0625,
+        internal=(19.1875, 20.875, 20.875, 20.875),
+    )
     assert probe.battery == 90
+    assert probe.model_number is None
     assert probe.firmware_revision is None
     assert set(client.notify_callbacks) == {TEMPERATURE_CHAR_UUID}
 

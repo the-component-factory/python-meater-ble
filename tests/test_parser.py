@@ -32,7 +32,11 @@ from .fake_probe import CLASSIC_TEMPERATURE, PRO_TEMPERATURE
         ),
         pytest.param(
             PRO_TEMPERATURE,
-            MeaterTemperatures(tip=20.84375, ambient=22.0625),
+            MeaterTemperatures(
+                tip=20.84375,
+                ambient=22.0625,
+                internal=(19.1875, 20.875, 20.875, 20.875),
+            ),
             id="pro",
         ),
         pytest.param(
@@ -53,8 +57,10 @@ def test_parse_temperatures(data: bytes, expected: MeaterTemperatures | None) ->
 
 def test_parse_pro_negative_temperatures() -> None:
     """Test the MEATER Pro sends signed values."""
-    data = bytes.fromhex("e8ff00000000000000000a00")
-    assert parse_temperatures(data) == MeaterTemperatures(tip=-0.75, ambient=0.3125)
+    data = bytes.fromhex("e8ffe0ff0000000000000a00")
+    assert parse_temperatures(data) == MeaterTemperatures(
+        tip=-0.75, ambient=0.3125, internal=(-1.0, 0.0, 0.0, 0.0)
+    )
 
 
 def test_parse_temperatures_too_short() -> None:

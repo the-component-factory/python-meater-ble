@@ -8,6 +8,7 @@ from bleak.exc import BleakError
 from aiomeater_ble.const import (
     BATTERY_CHAR_UUID,
     FIRMWARE_REVISION_CHAR_UUID,
+    MODEL_NUMBER_CHAR_UUID,
     TEMPERATURE_CHAR_UUID,
 )
 
@@ -49,6 +50,7 @@ class FakeBleakClient:
         temperature: bytes | None = CLASSIC_TEMPERATURE,
         battery: bytes | None = CLASSIC_BATTERY,
         battery_notify: bool = True,
+        model: bytes | None = b"MEATER",
         firmware: bytes | None = b"v1.0.5_4\x00",
         read_error: bool = False,
     ) -> None:
@@ -62,6 +64,7 @@ class FakeBleakClient:
                 battery,
                 ["read", "notify"] if battery_notify else ["read"],
             ),
+            (MODEL_NUMBER_CHAR_UUID, model, ["read"]),
             (FIRMWARE_REVISION_CHAR_UUID, firmware, ["read"]),
         ):
             if value is not None:

@@ -11,7 +11,12 @@ from bleak import BleakClient
 from bleak.exc import BleakError
 from bleak_retry_connector import establish_connection
 
-from .const import BATTERY_CHAR_UUID, FIRMWARE_REVISION_CHAR_UUID, TEMPERATURE_CHAR_UUID
+from .const import (
+    BATTERY_CHAR_UUID,
+    FIRMWARE_REVISION_CHAR_UUID,
+    MODEL_NUMBER_CHAR_UUID,
+    TEMPERATURE_CHAR_UUID,
+)
 from .exceptions import MeaterConnectionError, MeaterError, MeaterUnsupportedDeviceError
 from .parser import MeaterTemperatures, parse_battery, parse_temperatures
 
@@ -22,6 +27,14 @@ if TYPE_CHECKING:
     from bleak.backends.device import BLEDevice
 
 _LOGGER = logging.getLogger(__package__)
+
+
+async def _read_string(client: BleakClient, uuid: str) -> str | None:
+    """Read a string characteristic, if the probe has it."""
+    if not (characteristic := client.services.get_characteristic(uuid)):
+        return None
+    value = bytes(await client.read_gatt_char(characteristic))
+    return value.decode(errors="replace").strip("\x00 ")
 
 
 class MeaterProbe:
@@ -40,6 +53,7 @@ class MeaterProbe:
         self._callbacks: list[Callable[[], None]] = []
         self.temperatures: MeaterTemperatures | None = None
         self.battery: int | None = None
+        self.model_number: str | None = None
         self.firmware_revision: str | None = None
 
     @property
@@ -121,9 +135,8 @@ class MeaterProbe:
             if "notify" in battery.properties:
                 await client.start_notify(battery, self._on_battery)
 
-        if firmware := services.get_characteristic(FIRMWARE_REVISION_CHAR_UUID):
-            value = bytes(await client.read_gatt_char(firmware))
-            self.firmware_revision = value.decode(errors="replace").strip("\x00 ")
+        self.model_number = await _read_string(client, MODEL_NUMBER_CHAR_UUID)
+        self.firmware_revision = await _read_string(client, FIRMWARE_REVISION_CHAR_UUID)
 
     async def disconnect(self) -> None:
         """Disconnect from the probe."""

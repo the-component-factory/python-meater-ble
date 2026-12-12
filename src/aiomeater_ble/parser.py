@@ -26,6 +26,9 @@ class MeaterTemperatures:
 
     tip: float
     ambient: float
+    # The MEATER Pro and MEATER 2 Plus have four more sensors between the tip
+    # and the handle, ordered from the tip. The MEATER and MEATER+ have none.
+    internal: tuple[float, ...] = ()
 
 
 def _classic_to_celsius(raw: int) -> float:
@@ -37,7 +40,11 @@ def parse_temperatures(data: bytes) -> MeaterTemperatures:
     if len(data) == _PRO_TEMPERATURE_LENGTH:
         values = struct.unpack("<6h", data)
         # The last sensor sits in the handle and measures the ambient air.
-        return MeaterTemperatures(tip=values[0] / 32, ambient=values[5] / 32)
+        return MeaterTemperatures(
+            tip=values[0] / 32,
+            ambient=values[5] / 32,
+            internal=tuple(value / 32 for value in values[1:5]),
+        )
     if len(data) in _CLASSIC_TEMPERATURE_LENGTHS:
         tip, raw_ambient, ambient_offset = struct.unpack_from("<3H", data)
         # The probe sends the raw handle reading. The MEATER app corrects it
