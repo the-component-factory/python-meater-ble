@@ -64,8 +64,9 @@ async def test_connect_classic(ble_device: BLEDevice) -> None:
     assert probe.connected
     assert probe.temperatures == MeaterTemperatures(tip=22.0, ambient=25.125)
     assert probe.battery == 80
-    assert probe.model_number == "MEATER"
+    assert probe.serial_number == "12F1F82804D54FB6"
     assert probe.firmware_revision == "v1.0.5_4"
+    assert probe.hardware_revision == "01|00"
     assert set(client.notify_callbacks) == {TEMPERATURE_CHAR_UUID, BATTERY_CHAR_UUID}
     callback.assert_called_once()
 
@@ -76,8 +77,9 @@ async def test_connect_pro(ble_device: BLEDevice) -> None:
         temperature=PRO_TEMPERATURE,
         battery=PRO_BATTERY,
         battery_notify=False,
-        model=None,
+        serial=None,
         firmware=None,
+        hardware=None,
     )
     probe = MeaterProbe(ble_device)
 
@@ -90,8 +92,9 @@ async def test_connect_pro(ble_device: BLEDevice) -> None:
         internal=(19.1875, 20.875, 20.875, 20.875),
     )
     assert probe.battery == 90
-    assert probe.model_number is None
+    assert probe.serial_number is None
     assert probe.firmware_revision is None
+    assert probe.hardware_revision is None
     assert set(client.notify_callbacks) == {TEMPERATURE_CHAR_UUID}
 
 

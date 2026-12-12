@@ -14,7 +14,8 @@ from bleak_retry_connector import establish_connection
 from .const import (
     BATTERY_CHAR_UUID,
     FIRMWARE_REVISION_CHAR_UUID,
-    MODEL_NUMBER_CHAR_UUID,
+    HARDWARE_REVISION_CHAR_UUID,
+    SERIAL_NUMBER_CHAR_UUID,
     TEMPERATURE_CHAR_UUID,
 )
 from .exceptions import MeaterConnectionError, MeaterError, MeaterUnsupportedDeviceError
@@ -53,8 +54,9 @@ class MeaterProbe:
         self._callbacks: list[Callable[[], None]] = []
         self.temperatures: MeaterTemperatures | None = None
         self.battery: int | None = None
-        self.model_number: str | None = None
+        self.serial_number: str | None = None
         self.firmware_revision: str | None = None
+        self.hardware_revision: str | None = None
 
     @property
     def address(self) -> str:
@@ -135,8 +137,9 @@ class MeaterProbe:
             if "notify" in battery.properties:
                 await client.start_notify(battery, self._on_battery)
 
-        self.model_number = await _read_string(client, MODEL_NUMBER_CHAR_UUID)
+        self.serial_number = await _read_string(client, SERIAL_NUMBER_CHAR_UUID)
         self.firmware_revision = await _read_string(client, FIRMWARE_REVISION_CHAR_UUID)
+        self.hardware_revision = await _read_string(client, HARDWARE_REVISION_CHAR_UUID)
 
     async def disconnect(self) -> None:
         """Disconnect from the probe."""
