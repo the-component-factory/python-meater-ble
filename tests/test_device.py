@@ -26,8 +26,8 @@ if TYPE_CHECKING:
 ADDRESS = "B8:1F:5E:4A:5E:EF"
 
 
-@pytest.fixture
-def ble_device() -> BLEDevice:
+@pytest.fixture(name="ble_device")
+def ble_device_fixture() -> BLEDevice:
     """Return the BLEDevice of the probe."""
     return BLEDevice(ADDRESS, "MEATER", None)
 
